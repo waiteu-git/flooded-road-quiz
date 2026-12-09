@@ -1,0 +1,12 @@
+.DS_Store
+node_modules/
+.env
+.env.*
+*.key
+*.pem
+.private/
+*.local.*
+dist/
+*.log
+__pycache__/
+site/media

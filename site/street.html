@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ストリートビューで考える</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body{display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:12px 16px 24px}
+.sv{position:relative;width:100%;aspect-ratio:16/10;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.sv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pair{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:16px;align-items:start}
+.pair > .sv{aspect-ratio:auto;height:min(72vh,640px)}
+.pair .side{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pair .gmap{aspect-ratio:auto;height:190px;flex:none}
+.side .q{margin:4px 0 8px;font-size: 17px}
+.side .choices.four button{min-height:48px}
+.note{padding:8px 12px}
+.dir{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);font-size: 14px;line-height:1.4}
+.dir svg{flex:none}
+.dir small{color:var(--muted)}
+@media (max-width:860px){.pair{grid-template-columns:1fr}.pair > .sv{height:auto;aspect-ratio:4/3}.pair .gmap{height:150px}}
+.sv .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:var(--muted)}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0 0;color:var(--muted);font-size: 14px}
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1><a href="./" style="color:inherit;text-decoration:none">この道、通れる？</a></h1>
+  <nav class="seg pages" aria-label="画面"><a href="./">地図</a><a href="street.html" aria-current="page">ストリートビュー</a></nav>
+  <div class="seg" role="group" aria-label="想定の種類">
+    <button data-sc="fld" aria-pressed="false">川の氾濫</button>
+    <button data-sc="htd" aria-pressed="false">高潮</button>
+    <button data-sc="rain" aria-pressed="true">大雨</button>
+  </div>
+</header>
+<div class="wrap">
+  <p class="score" id="count"></p>
+  <h2 id="name" style="font-size:19px;margin:0 0 8px"></h2>
+  <div class="pair">
+    <div class="sv" id="sv"><div class="empty">読み込み中…</div></div>
+    <div class="side">
+      <div class="sv gmap" id="gmap"><div class="empty">読み込み中…</div></div>
+      <div class="dir" id="dir" aria-live="polite"></div>
+      <div id="hints"></div>
+      <p class="q" id="q"></p>
+      <div id="choices"></div>
+    </div>
+  </div>
+  <div class="meta" style="align-items:center;justify-content:flex-end"><button class="ghost" id="reset" style="padding:4px 12px;font-size:14px">最初の位置に戻す</button></div>
+  <p class="look" id="look"></p>
+  <div class="next"><button class="ghost" id="skip">別の場所にする</button></div>
+</div>
+<footer class="foot">
+  <span>この画面は、表示する場所の位置を Google に送ります。</span>
+  <a href="about.html#google">出典と利用規約</a>
+</footer>
+<script type="module" src="street.js"></script>
+</body>
+</html>

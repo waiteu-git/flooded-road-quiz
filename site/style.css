@@ -1,0 +1,227 @@
+:root {
+  /* 値は waiteu の見た目の規則（waiteu-brand/visual-rules/tokens.css・2026-11-05 確定）から写した。地図の色（道・水・緑地・線路・建物）と浸水深の色は凡例の色として別 */
+  --bg: #fafafa; --fg: #171717; --muted: #525252; --card: #fff; --line: #e5e5e5;
+  --accent: #047857; --on-acc: #fff; --acc-bg: #ecfdf5;
+  --ok: #171717; --ng: #b91c1c; --card2: #f5f5f5; --line2: #737373;
+  --road: #9aa3b2; --water: #3d8bfd; --water-bg: #a9cdf0; --green-bg: #cfe6c4; --rail: #6b7280; --bldg: #d9d4cb;
+  --font: 'Noto Sans JP', system-ui, -apple-system, "Hiragino Sans", sans-serif; --r: 2px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #171717; --fg: #fafafa; --muted: #a3a3a3; --card: #262626; --line: #404040; --accent: #34d399; --on-acc: #171717; --acc-bg: #064e3b; --ok: #fafafa; --ng: #f87171; --road: #5d6677; --water-bg: #1d3557; --green-bg: #1f3326; --rail: #8a93a3; --bldg: #3a404c; --card2: #333333; --line2: #a3a3a3; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 17px/1.75 var(--font); letter-spacing: 0; display: flex; flex-direction: column; }
+.bar { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.bar h1 { font-size: 19px; margin: 0; margin-right: auto; }
+.bar h1 small { font-size: 14px; color: var(--muted); font-weight: normal; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r); }
+.seg button { border: 0; background: transparent; padding: 8px 12px; min-height: 44px; border-radius: var(--r); }
+.seg button:disabled { opacity: .45; cursor: not-allowed; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-acc); }
+.primary { background: var(--accent); color: var(--on-acc); border: 0; border-radius: var(--r); padding: 8px 16px; font-weight: 700; }
+.ghost { background: transparent; border: 1px solid var(--line); border-radius: var(--r); padding: 8px 16px; }
+main { flex: 1; display: flex; min-height: 0; position: relative; }
+#map { flex: 1; position: relative; min-width: 0; touch-action: none; }
+#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#legend { position: absolute; left: 12px; bottom: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 12px; font-size: 14px; max-width: 70%; }
+#legend .row { display: grid; grid-template-columns: 14px auto 1fr; align-items: center; gap: 0 8px; }
+#legend .row small { color: var(--muted); }
+#legend i { width: 14px; height: 10px; border-radius: var(--r); display: inline-block; border: 1px solid var(--line2); }
+#legend b { display: block; font-size: 14px; margin-bottom: 4px; }
+.zoom { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.zoom button { width: 40px; height: 40px; border-radius: var(--r); border: 1px solid var(--line); background: var(--card); font-size: 20px; }
+#hint { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 4px 16px; font-size: 14px; color: var(--muted); white-space: nowrap; }
+#panel { width: 380px; max-width: 100%; background: var(--card); border-left: 1px solid var(--line); overflow-y: auto; padding: 16px; position: relative; }
+#panel h2 { font-size: 19px; margin: 0 0 4px; padding-right: 28px; }
+#panel .sub { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+.x { position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; border: 0; background: transparent; font-size: 22px; color: var(--muted); }
+.q { font-size: 19px; font-weight: 700; margin: 12px 0 12px; }
+.choices { display: flex; gap: 12px; }
+.choices button { flex: 1; padding: 12px; border-radius: var(--r); border: 2px solid var(--line); background: var(--bg); font-size: 17px; font-weight: 700; }
+.verdict { font-size: 19px; font-weight: 700; margin: 16px 0 8px; }
+.verdict small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
+.choices.four { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.lesson { font-size: 17px; border-top: 1px solid var(--line); padding-top: 12px; }
+.h3 { font-size: 17px; margin: 16px 0 8px; }
+canvas.real { width: 100%; height: auto; border-radius: var(--r); display: block; background: #222; }
+canvas.real + canvas.real { margin-top: 8px; }
+.slider + canvas.real { margin-top: 8px; }
+/* 次の問題へのボタンは、どこまで読んでもパネルの下に見えている */
+.dock { position: sticky; bottom: -16px; margin: 12px -16px -16px; padding: 12px 16px 16px; background: var(--card); border-top: 1px solid var(--line); z-index: 1; }
+.dock .next { margin-top: 0; }
+.cmp { display: flex; gap: 8px; flex-wrap: wrap; }
+.cmp div { display: flex; flex-direction: column; gap: 4px; padding: 8px 8px; border: 1px solid var(--line); border-radius: var(--r); font-size: 14px; }
+.cmp div.on { border-color: var(--accent); }
+.depth.out { background: var(--bg); color: var(--muted); }
+.warn { color: var(--ng); }
+.verdict.ok { color: var(--ok); } .verdict.ng { color: var(--ng); }
+.depth { display: inline-block; padding: 4px 8px; border-radius: var(--r); font-weight: 700; border: 1px solid rgba(0,0,0,.15); color: #171717; white-space: nowrap; }
+.nw { white-space: nowrap; }
+.car { width: 100%; height: auto; background: var(--bg); border-radius: var(--r); margin: 8px 0; }
+.src { font-size: 14px; color: var(--muted); }
+.src a { color: inherit; }
+.note { font-size: 14px; background: var(--bg); border-radius: var(--r); padding: 8px 12px; margin: 12px 0; }
+.score { font-size: 14px; color: var(--muted); }
+.next { margin-top: 12px; display: flex; gap: 8px; align-items: center; }
+.foot { display: flex; gap: 12px; justify-content: space-between; flex-wrap: wrap; padding: 8px 16px; font-size: 14px; color: var(--muted); background: var(--card); border-top: 1px solid var(--line); }
+.foot a { color: var(--accent); }
+@media (max-width: 760px) {
+  .bar { padding: 8px 16px; gap: 8px; }
+  .bar h1 { font-size: 17px; width: auto; flex: 1 1 auto; order: 0; white-space: nowrap; }
+  #quizBtn { order: 1; }
+  .bar .seg { order: 2; }
+  .bar a.ghost { order: 3; }
+  .bar h1 small { display: none; }
+  .seg button { padding: 4px 8px; font-size: 14px; }
+  .bar .ghost, .bar .primary { padding: 8px 12px; font-size: 14px; min-height: 44px; display: inline-flex; align-items: center; }
+  body.open .foot span { display: none; }
+  body.asking #panel { max-height: 50%; }
+  body.asking #panel .sub { display: none; }
+  /* 答えの画面は写真と水の絵が主役＝地図を細くして絵を上へ。スマホで地図が小さくなりすぎないよう、欄は半分強まで（中はスクロール） */
+  body.open:not(.asking) #panel { max-height: 64%; }
+  main { flex-direction: column; }
+  #panel { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; max-height: 72%; border-left: 0; border-top: 1px solid var(--line); border-radius: var(--r) var(--r) 0 0; }
+  #hint { font-size: 14px; top: 60px; }
+}
+
+.choices.go button { min-height: 56px; font-size: 19px; }
+.status { margin: 8px 0 0; padding: 8px 12px; border-radius: var(--r); font-weight: 700; background: var(--bg); }
+.status[data-lv="1"] { background: #ffd54f; color: #171717; }
+.status[data-lv="2"] { background: #e53935; color: #fff; }
+.slider { display: block; font-size: 14px; margin-top: 8px; }
+.slider input { width: 100%; }
+.slider .ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; }
+.primary.wide { width: 100%; padding: 12px 16px; font-size: 17px; }
+.seg button[aria-pressed="true"]:disabled { opacity: 1; }
+.choices button { background: var(--card2); border-color: var(--line2); }
+.choices button:hover { border-color: var(--accent); }
+.q { text-wrap: balance; }
+.okc { color: var(--accent); } .ngc { color: var(--ng); }
+
+/* 手がかり＝問いの上の短い札（見出しを付けず、並びで伝える） */
+.hints { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 12px 0 4px; }
+.hints li { padding: 4px 12px; border-radius: var(--r); background: var(--card2); font-size: 14px; }
+/* 選んだ「通る／通らない」を押された状態で残す */
+.choices.go button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-acc); opacity: 1; }
+.choices.go button[aria-pressed="false"] { opacity: .6; }  /* 押せる（選び直し可）ので薄くしすぎない */
+.choices.go button:disabled { cursor: default; }
+.q2 { margin-top: 16px; }
+.choices.four button { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 12px; padding: 8px 12px; font-size: 17px; text-align: left; min-height: 52px; }
+.choices.four .cm { color: var(--muted); font-size: 14px; font-weight: 400; }
+/* あなた／答えの表 */
+table.marks { width: 100%; border-collapse: collapse; margin: 12px 0 8px; font-size: 17px; }
+table.marks thead th { font-size: 14px; font-weight: 400; color: var(--muted); text-align: left; padding: 0 8px 4px; }
+table.marks tbody th { text-align: left; white-space: nowrap; padding: 8px; font-weight: 700; }
+table.marks tbody th b { margin-right: 8px; font-size: 17px; }
+table.marks td { padding: 8px; border-top: 1px solid var(--line); vertical-align: middle; }
+table.marks tbody th { border-top: 1px solid var(--line); }
+.safe { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+.score { display: flex; justify-content: space-between; padding-right: 44px; }
+table.review { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 14px; }
+table.review th, table.review td { padding: 8px 4px; border-top: 1px solid var(--line); text-align: left; }
+table.review thead th { font-size: 14px; font-weight: 400; color: var(--muted); border-top: 0; }
+/* 画面の切り替え（地図／街の写真） */
+.seg.pages a { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 12px; color: inherit; text-decoration: none; border-radius: var(--r); }
+.seg.pages a[aria-current="page"] { background: var(--accent); color: var(--on-acc); font-weight: 700; }
+.look { color: var(--muted); margin: 8px 0; }
+/* 見た目の規則に合わせた補い: 太字は 700 まで・14px 未満を作らない・表の答えの語を折り返さない */
+table.marks tbody th b { font-weight: 700; }
+table.marks td:nth-child(2) { white-space: nowrap; }
+.cmp small { font-size: inherit; color: var(--muted); }
+/* 写真のある地点の 3D は畳む・クイズ中は選べない想定の札を隠す（薄い札は押せない理由が分からない） */
+.more3d { margin: 8px 0; }
+.more3d summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--accent); }
+body.quiz .bar .seg[role="group"] { display: none; }
+.bar .scnow { font-size: 14px; color: var(--muted); white-space: nowrap; }
+@media (max-width: 760px) { .bar .scnow { order: 2; } }
+
+/* ===== 見た目の規則（角丸2px・影なし・枠線で区切る）を、この作品では少し緩める =====
+   方針: 枠線を減らして面の濃淡と薄い影で分ける・角は部品の大きさに合わせて丸める・下の欄はスマホのシートの形。
+   変えないもの: 書体・文字の大きさ・色（文字・地・強調の緑）・押せる大きさ 44px・浸水深の色 */
+:root { --r-s: 8px; --r-m: 12px; --r-l: 16px; --shadow: 0 1px 2px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.08); --shadow-up: 0 -4px 20px rgba(0,0,0,.12); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 12px rgba(0,0,0,.35); --shadow-up: 0 -4px 24px rgba(0,0,0,.5); } }
+
+/* 上の帯: 区切り線をやめ、切り替えは丸い溝の中で選ばれた面が浮く形 */
+.bar { border-bottom: 0; }
+.seg { border: 0; background: var(--card2); border-radius: var(--r-m); padding: 3px; gap: 2px; }
+.seg button, .seg.pages a { border-radius: 9px; color: var(--muted); transition: background-color .15s, color .15s; }
+.seg button[aria-pressed="true"], .seg.pages a[aria-current="page"] { background: var(--card); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.18); font-weight: 700; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg button[aria-pressed="true"], :root:not([data-theme="light"]) .seg.pages a[aria-current="page"] { background: #525252; } }
+.primary, .ghost { border-radius: var(--r-m); }
+.ghost { border: 0; background: var(--card2); }
+.primary:active, .ghost:active, .choices button:active, .zoom button:active { transform: scale(.97); }
+
+/* 地図の上の部品: 枠線でなく浮いたカード */
+#legend { border: 0; border-radius: var(--r-m); box-shadow: var(--shadow); }
+#legend i { border-radius: 3px; }
+.zoom button { border: 0; border-radius: var(--r-m); box-shadow: var(--shadow); }
+#hint { border: 0; border-radius: 999px; box-shadow: var(--shadow); color: var(--fg); padding: 6px 16px; }
+
+/* 問いと答え */
+.choices button { border: 0; border-radius: var(--r-m); background: var(--card2); transition: background-color .15s, transform .1s; }
+.choices button:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+.hints li { border-radius: 999px; padding: 4px 14px; }
+.depth { border: 0; border-radius: var(--r-s); }
+.cmp div { border: 0; background: var(--card2); border-radius: var(--r-s); }
+.cmp div.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.note, .car { border-radius: var(--r-m); }
+canvas.real { border-radius: var(--r-m); }
+.status { border-radius: var(--r-s); transition: background-color .3s, color .3s; }
+table.marks td, table.marks tbody th { border-top-color: var(--card2); }
+.more3d summary { list-style: none; }
+.more3d summary::-webkit-details-marker { display: none; }
+.more3d summary::before { content: '＋'; margin-right: 8px; }
+.more3d[open] summary::before { content: '－'; }
+
+/* 下の欄: スマホではつまみ付きのシート。パソコンでは右の欄のまま（区切り線を影に） */
+#panel { border-left: 0; box-shadow: var(--shadow); }
+@media (max-width: 760px) {
+  #panel { border-top: 0; border-radius: var(--r-l) var(--r-l) 0 0; box-shadow: var(--shadow-up); padding-top: 16px; }
+  body.open #panel { animation: sheet-up .28s cubic-bezier(.2,.8,.2,1); }
+  .dock { border-top: 0; box-shadow: 0 -8px 16px -8px rgba(0,0,0,.25); }
+}
+@keyframes sheet-up { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+.foot { border-top: 0; }
+@media (prefers-reduced-motion: reduce) { body.open #panel { animation: none; } .primary:active, .ghost:active, .choices button:active, .zoom button:active { transform: none; } }
+.next:has(.sharebox) { flex-wrap: wrap; } .sharebox { flex: 1 1 100%; width: 100%; font: inherit; font-size: 14px; padding: 8px; border-radius: var(--r-s); border: 1px solid var(--line2); background: var(--card); color: var(--fg); }
+/* 「川があふれた日、…」が途中で折れないよう、左に寄せて右の＋−の手前まで使う */
+#hint { white-space: normal; text-align: left; line-height: 1.5; padding: 8px 16px; left: 12px; transform: none; max-width: calc(100% - 76px); width: max-content; }
+#hint b { color: var(--fg); }
+.slider .ends .tip { color: var(--accent); font-weight: 700; }
+#legend .lg-note { margin: 4px 0 0; font-size: 14px; color: var(--muted); max-width: 16em; line-height: 1.5; }
+/* 「ストリートビュー」に改名して長くなった分、スマホでも切り替え2組が1段に収まるよう詰める（375px で確認） */
+@media (max-width: 760px) { .seg { padding: 2px; } .seg button, .seg.pages a { padding: 4px 7px; font-size: 14px; } .bar { column-gap: 6px; } }
+/* クイズ中の × は答えを黙って消す＝隠す（やめるのは上の「クイズをやめる」）。つまみの形は引けないので外した */
+body.quiz #close { display: none; }
+/* タイトルの下の1行（どこの道か） */
+.bar h1 .sub { display: block; font-size: 12px; font-weight: normal; color: var(--muted); line-height: 1.3; margin-top: 1px; }
+/* 問いの画面の水のない写真（小さく・答えの後の水の絵と同じ写真） */
+img.qphoto { display: block; width: 100%; height: auto; max-height: 200px; object-fit: cover; border-radius: var(--r-m); background: #222; margin: 8px 0; }
+@media (max-width: 760px) {
+  img.qphoto { max-height: 120px; }
+  body.asking #panel:has(img.qphoto) { max-height: 63%; }
+  /* 写真で押し下げられても、問いと「通る／通らない」は欄の下に残す */
+  .askdock { position: sticky; bottom: -16px; margin: 12px -16px -16px; padding: 4px 16px 16px; background: var(--card); box-shadow: 0 -8px 16px -8px rgba(0,0,0,.25); z-index: 1; }
+  /* 固定の欄を薄く（約110px）: 問いは1行・ボタンは低く */
+  .askdock { padding-top: 2px; padding-bottom: 12px; }
+  .askdock .q { margin: 6px 0 8px; font-size: clamp(13px, 3.9vw, 16px); text-wrap: nowrap; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .askdock .choices.go button { min-height: 48px; padding: 8px; font-size: 18px; }
+}
+/* ボタンの文字を途中で折らず、入らなければ次の行へ（結果の画面のボタンが3つ・4つになった） */
+.next { flex-wrap: wrap; }
+.next > button, .next > a { white-space: nowrap; }
+.hsub { font-size: 13px; font-weight: normal; color: var(--muted); }
+.hints-from { margin: 0 0 4px; font-size: 12px; }
+.evac-pre { margin: 4px 0 0; font-size: 12px; }
+/* 下の欄の取っ手（スマホだけ・上下に引いて高さを変える） */
+#grab { display: none; }
+@media (max-width: 760px) {
+  #grab { display: flex; justify-content: center; align-items: center; position: sticky; top: -16px; height: 28px; margin: -16px -16px 0; background: var(--card); z-index: 2; touch-action: none; cursor: ns-resize; border-radius: var(--r-l) var(--r-l) 0 0; }
+  #grab::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: var(--muted); opacity: .5; }
+  #grab:focus-visible { outline: 2px solid var(--accent, #2a7); outline-offset: -4px; }
+  body.open #panel .x { top: 12px; }
+}
