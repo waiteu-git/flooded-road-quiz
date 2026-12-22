@@ -5,6 +5,12 @@ import { SCENARIOS } from './quiz.mjs';
 // 道の種別ごとの重さ（広い道ほど選びやすい）。0 国道・主要 1 都道など 2 区の主な道 3 区道 4 住宅地 5 つなぎ
 export const CLASS_COST = [1, 1.05, 1.15, 1.4, 1.9, 1.1];
 
+// 島どうしをつなぐ橋とトンネル（road-aux.json の links）を道に足す。浸水の区分は 0・大雨は範囲外(-1)で、深さは升目から引く
+export function addLinks(D, A) {
+  const names = [...D.names], id = (n) => { const i = names.indexOf(n); return i >= 0 ? i : names.push(n) - 1; }, L = A.links ?? [];
+  const roads = D.roads.concat(L.map(([n, cls, g]) => [id(n), cls, 0, 0, 0, g, -1]));
+  return [{ ...D, names, roads }, { ...A, oneway: A.oneway + L.map((l) => l[3]).join(''), bridge: A.bridge + L.map((l) => l[4]).join('') }];
+}
 export function buildCarGraph(D, aux) {
   const id = new Map(), xy = [], adj = [];
   const key = (a, b) => { const k = a * 1e6 + b; let v = id.get(k); if (v === undefined) { v = xy.length; id.set(k, v); xy.push([D.origin[0] + a / D.scale, D.origin[1] + b / D.scale]); adj.push([]); } return v; };

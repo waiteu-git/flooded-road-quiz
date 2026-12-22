@@ -1,20 +1,20 @@
 import { SCENARIOS, SOURCES } from './quiz.mjs';
 import { loadGround } from './hints.mjs';
-import { buildCarGraph, nearest, carPath, depthGrid, samplePath, rangeOf, kindAt, summarize, byRoad, pointAt, distText as distRaw, searchPlaces } from './path.mjs';
+import { addLinks, buildCarGraph, nearest, carPath, depthGrid, samplePath, rangeOf, kindAt, summarize, byRoad, pointAt, distText as distRaw, searchPlaces } from './path.mjs';
 import { drawScene, scaleFor } from './scene.mjs';
 import { prepare, paint } from './photo-water.mjs';
 
 const $ = (s) => document.querySelector(s);
 const cv = $('#cv'), ctx = cv.getContext('2d');
 const SC = ['rain', 'fld', 'htd'];
-const [D, B, A] = await Promise.all([
+const [D0, B, A0] = await Promise.all([
   fetch('data/roads.json').then((r) => r.json()),
   fetch('data/base.json').then((r) => r.json()),
   fetch('data/road-aux.json').then((r) => r.json()),
 ]);
 // 実際の道の写真。media/ は配布の時に入れた時だけある
 const [PH5, SPOTS] = await Promise.all([fetch('media/index.json').then((r) => (r.ok ? r.json() : [])).catch(() => []), fetch('data/spots.json').then((r) => r.json()).then((x) => x.spots)]);
-const g = buildCarGraph(D, A);
+const [D, A] = addLinks(D0, A0), g = buildCarGraph(D, A);
 const st = { from: null, to: null, via: [], path: null, S: null, sc: 'rain', shown: false, fresh: false, m: 0, playing: false, note: '', near: false, plan: null };
 let view = { s: 1, tx: 0, ty: 0 };
 const dark = matchMedia('(prefers-color-scheme: dark)'), calm = matchMedia('(prefers-reduced-motion: reduce)');

@@ -1,16 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildCarGraph, nearest, carPath, depthGrid, samplePath, kindAt, rangeOf, summarize, byRoad, pointAt, stepAt, searchPlaces, distText } from '../site/path.mjs';
+import { addLinks, buildCarGraph, nearest, carPath, depthGrid, samplePath, kindAt, rangeOf, summarize, byRoad, pointAt, stepAt, searchPlaces, distText } from '../site/path.mjs';
 import { readGray } from '../lib/readpng.mjs';
-import { onewayOf, isBridge, auxOf } from '../lib/aux.mjs';
+import { onewayOf, isBridge, auxOf, linksOf } from '../lib/aux.mjs';
 
-const D = JSON.parse(readFileSync(new URL('../site/data/roads.json', import.meta.url)));
-const A = JSON.parse(readFileSync(new URL('../site/data/road-aux.json', import.meta.url)));
+const D0 = JSON.parse(readFileSync(new URL('../site/data/roads.json', import.meta.url)));
+const A0 = JSON.parse(readFileSync(new URL('../site/data/road-aux.json', import.meta.url)));
 const B = JSON.parse(readFileSync(new URL('../site/data/base.json', import.meta.url)));
 const px = (f) => readGray(readFileSync(new URL(`../site/data/${f}`, import.meta.url)));
 const rain = px('rain10.png'), flood = px('flood10.png'), depthAt = depthGrid(B.rain10, rain.at, flood.at);
-const g = buildCarGraph(D, A);
+const [D, A] = addLinks(D0, A0), g = buildCarGraph(D, A);
 const st = (n) => { const s = D.stations.find((x) => x[0] === n); return nearest(g, s[1], s[2]).node; };
 
 test('一方通行と橋のタグ', () => {
@@ -19,6 +19,13 @@ test('一方通行と橋のタグ', () => {
   assert.equal(isBridge({ bridge: 'yes' }), true); assert.equal(isBridge({ bridge: 'no' }), false);
 });
 test('印は区間の数と同じ長さ', () => { assert.equal(A.oneway.length, D.roads.length); assert.equal(A.bridge.length, D.roads.length); });
+test('水の上で落ちた橋をつなぎ直す（つながない橋は足さない・元の道は変えない）', () => {
+  const D2 = { origin: [35, 139], scale: 1e5, names: [''], roads: [[0, 3, 0, 0, 0, [0, 0, 100, 0], 0], [0, 3, 0, 0, 0, [300, 0, 100, 0], 0]] };
+  const osm = { elements: [...[0, 100, 300, 400, 900].map((x, i) => ({ type: 'node', id: i, lat: 35 + x / 1e5, lon: 139 })), { type: 'way', nodes: [1, 2], tags: { highway: 'tertiary', bridge: 'yes', oneway: 'yes', name: '橋' } }, { type: 'way', nodes: [3, 4], tags: { highway: 'tertiary', bridge: 'yes' } }] };
+  const links = linksOf(D2, osm, () => 2); assert.deepEqual(links, [['橋', 2, [100, 0, 200, 0], 1, 1]]);
+  const [D3, A3] = addLinks(D2, { oneway: '00', bridge: '00', links }); assert.equal(D2.roads.length, 2); assert.deepEqual([D3.roads.length, D3.names[D3.roads[2][0]], A3.oneway, A3.bridge], [3, '橋', '001', '001']);
+});
+test('どの駅も、近くの道から出発できる', () => { for (const [n, la, ln] of D.stations) assert.ok(nearest(g, la, ln).dist < 200, `${n} ${Math.round(nearest(g, la, ln).dist)}m`); });
 test('印は点の並びの向きで付く', () => {
   const D2 = { origin: [35, 139], scale: 1e5, roads: [[0, 3, 0, 0, 0, [0, 0, 100, 0], 0]] };
   const osm = { elements: [{ type: 'node', id: 1, lat: 35, lon: 139 }, { type: 'node', id: 2, lat: 35.001, lon: 139 }, { type: 'way', nodes: [1, 2], tags: { highway: 'residential', oneway: 'yes', bridge: 'yes' } }] };
