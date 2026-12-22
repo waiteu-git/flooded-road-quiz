@@ -578,7 +578,7 @@ function result() {
   $('#toMap').onclick = closePanel;
   // 共有: 端末の共有シートか、文と URL のコピーだけ。サーバーには何も送らない
   $('#share').onclick = async () => {
-    const text = `この道、通れる？　${SCENARIOS[state.sc].when}の江東区の道、${q.list.length}問で 判断 ${q.okG}/${q.list.length}・深さ ${q.okD}/${q.list.length} でした。水深30cmで車は走れる？`;
+    const text = `この道、通れる？　${SCENARIOS[state.sc].when}の東京の道、${q.list.length}問で 判断 ${q.okG}/${q.list.length}・深さ ${q.okD}/${q.list.length} でした。水深30cmで車は走れる？`;
     const url = location.origin + location.pathname, msg = $('#shareMsg');
     try {
       if (navigator.share) { await navigator.share({ title: 'この道、通れる？', text, url }); return; }
