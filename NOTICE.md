@@ -10,6 +10,8 @@ Copyright 2026 waiteu
 | ファイル | 元のデータ | 条件 |
 |---|---|---|
 | `site/data/roads.json` | 道路は © OpenStreetMap contributors。道ごとの深さの区分は、PLATEAU の浸水想定と東京都の浸水予想区域図から作った | Open Database License 1.0。OpenStreetMap を元にした加工データなので、ODbL で提供する |
+| `site/data/road-aux.json` | 道の一方通行と橋の印。© OpenStreetMap contributors の道路から作った | ODbL 1.0 |
+| `site/data/flood10.png` | PLATEAU の浸水想定（川の氾濫・高潮）を約10m四方の格子に加工した | PLATEAU サイトポリシー |
 | `site/data/spots.json` | クイズの地点の近くの建物は PLATEAU、道は OpenStreetMap、避難所は国土地理院の指定避難所データ | ODbL 1.0。道を含むためで、建物と避難所はそれぞれの出典の条件にも従う |
 | `site/data/base.json` | PLATEAU の土地利用・関連データセット（水面・緑地・町丁目・鉄道・区の境界） | PLATEAU サイトポリシー |
 | `site/data/rain10.png`・`site/data/ground10.png` | 東京都の浸水予想区域図の浸水深と地盤高 | CC BY 4.0 |

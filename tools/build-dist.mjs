@@ -23,7 +23,7 @@ for (const f of files) {
   const rel = path.relative('site', f), out = path.join(OUT, rel);
   if (/\.html$/.test(f)) {
     let t = readFileSync(out, 'utf8');
-    t = t.replace(/(src|href)="((?:app|street)\.js|style\.css)"/g, `$1="$2?v=${VER}"`);
+    t = t.replace(/(src|href)="((?:app|street|keiro)\.js|(?:style|keiro)\.css)"/g, `$1="$2?v=${VER}"`);
     writeFileSync(out, t);
   } else if (/\.(m?js)$/.test(f)) {
     let t = readFileSync(out, 'utf8');

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ふだんの経路を調べる｜この道、通れる？</title>
+<meta name="description" content="ふだん車で通る経路を選ぶと、大雨・川の氾濫・高潮の時に、どこがどのくらい浸水する想定かが分かります。">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="keiro.css">
+</head>
+<body class="keiro" data-step="pick">
+<header class="top">
+  <h1>この道、通れる？</h1>
+  <nav aria-label="画面"><a href="./">地図</a><a href="street.html">ストリートビュー</a><a href="keiro.html" aria-current="page">経路</a></nav>
+</header>
+<main>
+  <form id="form" autocomplete="off"></form>
+  <div id="map" aria-label="経路の地図">
+    <canvas id="cv"></canvas>
+    <div class="zoom"><button type="button" id="zin" aria-label="拡大">＋</button><button type="button" id="zout" aria-label="縮小">－</button></div>
+    <button type="button" id="near" aria-pressed="false" hidden>見ている所を拡大</button>
+    <div id="pickbox" role="dialog" aria-label="押した所をどう使うか" hidden></div>
+  </div>
+  <div id="out"></div>
+</main>
+<footer>
+  <span>国交省 PLATEAU と東京都の浸水想定を加工した参考の表示です。公式の情報ではありません。</span>
+  <a href="about.html">出典と利用規約</a>
+</footer>
+<script type="module" src="keiro.js"></script>
+</body>
+</html>
