@@ -1,0 +1,46 @@
+/* バス停のページだけの見た目。土台は keiro.css */
+.bus .top h1 { padding: 8px 0; }
+.bus .top h1 span { font-weight: 400; color: var(--muted); margin-left: 4px; }
+.bus .f { grid-template-columns: 4em 1fr; }
+.bus .sug { left: 4em; }
+.bus #scene { height: 236px; }
+.bus .poles { display: flex; gap: 0 8px; flex-wrap: wrap; align-items: center; padding: 0 var(--side); font-size: 14px; }
+.bus .poles span { color: var(--muted); }
+.bus .poles button { min-width: 44px; min-height: 44px; border: 0; background: transparent; padding: 0 8px; border-bottom: 3px solid transparent; }
+.bus .poles button[aria-pressed="true"] { font-weight: 700; border-bottom-color: var(--fg); }
+.bus .linepick { display: flex; align-items: center; gap: 12px; padding: 16px var(--side) 4px; }
+.bus .linepick label { font-size: 14px; color: var(--muted); flex: none; }
+.bus .linepick select { font: inherit; font-weight: 700; min-width: 0; flex: 1; min-height: 48px; border: 0; border-bottom: 1px solid var(--line2); border-radius: 0; background: var(--card); color: var(--fg); padding: 0 4px; }
+.bus .step { display: flex; justify-content: space-between; gap: 8px; padding: 4px var(--side) 0; }
+.bus .step button { flex: 1; min-height: 48px; border: 1px solid var(--line2); background: transparent; border-radius: var(--r); padding: 4px 8px; }
+.bus .step button:disabled { opacity: .4; }
+.bus #prof { height: 84px; }
+.bus #form .key { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+.bus .key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; border: 1.5px solid; }
+.bus .spots button[aria-current] span { font-weight: 700; }
+@media (min-width: 900px) {
+  .bus .poles, .bus .linepick, .bus .step { grid-column: 1 / -1; padding-inline: 0; }
+  .bus #scene { height: 340px; }
+}
+.bus.about main { padding-bottom: 48px; }
+.bus.about p { margin: 0 0 12px; }
+.bus.about a { color: var(--accent); overflow-wrap: anywhere; }
+.bus.about .top a { color: var(--muted); }
+.bus.about ul { margin: 0; padding-left: 1.2em; }
+.bus.about li + li { margin-top: 8px; }
+.bus .tabs button { display: flex; flex-direction: column; justify-content: center; line-height: 1.35; padding: 6px 0; margin-right: 20px; text-align: left; }
+.bus .tabs small { font-size: 14px; font-weight: 400; }
+.bus .here { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 16px var(--side) 0; line-height: 1.5; }
+.bus .here span { white-space: nowrap; font-weight: 700; }
+.bus .step button { line-height: 1.35; min-height: 56px; text-align: left; font-weight: 700; padding: 6px 12px; }
+.bus .step #next { text-align: right; }
+.bus .step small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
+.bus #worst { padding: 12px var(--side) 0; color: var(--fg); margin: 0; }
+.bus #rng::-webkit-slider-runnable-track { background: linear-gradient(var(--line2), var(--line2)) center / 100% 2px no-repeat; }
+.bus #rng::-moz-range-track { background: linear-gradient(var(--line2), var(--line2)) center / 100% 2px no-repeat; }
+@media (min-width: 900px) {
+  .bus .ctl { grid-column: 1; padding-right: 32px; } .bus .way { grid-column: 2; }
+  .bus #worst { padding-inline: 0; }
+  .bus .ctl .what, .bus .ctl .poles, .bus .ctl .linepick, .bus .way > * { padding-inline: 0; }
+  .bus #scene, .bus[data-step="result"] #map { height: 300px; }
+}

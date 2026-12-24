@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>大雨の日のバス停｜この道、通れる？</title>
+<meta name="description" content="バス停を選ぶと、大雨・川の氾濫・高潮の時に、そこと路線の途中がどのくらい浸水する想定かが分かります。">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="keiro.css">
+<link rel="stylesheet" href="bus.css">
+</head>
+<body class="keiro bus" data-step="pick">
+<header class="top"><h1>この道、通れる？ <span>バス停</span></h1></header>
+<main>
+  <form id="form" autocomplete="off"></form>
+  <div id="map" aria-label="バス停の地図"><canvas id="cv"></canvas>
+    <div class="zoom"><button type="button" id="zin" aria-label="拡大">＋</button><button type="button" id="zout" aria-label="縮小">－</button></div></div>
+  <div id="out"></div>
+</main>
+<footer>
+  <span>浸水想定とバスのデータを加工した参考の表示です。公式の情報ではなく、バスの運行も分かりません。</span>
+  <a href="bus-about.html">出典とお問い合わせ</a>
+</footer>
+<script type="module" src="bus.js"></script>
+</body>
+</html>
